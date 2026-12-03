@@ -1,0 +1,14 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+*.tsbuildinfo
+*.pem
+firebase-debug.log*
+firestore-debug.log*
+server.js
+.vercel
+.env*
+!.env.example

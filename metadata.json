@@ -1,0 +1,6 @@
+{
+  "name": "STUDYMATE",
+  "description": "AI-powered social learning and virtual study platform with real-time study rooms, synchronized group Pomodoro timers, WebRTC calls, gamification, and multilingual support.",
+  "requestFramePermissions": ["camera", "microphone", "display-capture"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

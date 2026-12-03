@@ -1,0 +1,573 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    /* Centralized Color System */
+    --sm-primary: #725CFF;
+    --sm-primary-hover: #5e48eb;
+    --sm-secondary: #23C6B7;
+    --sm-accent: #FFB86B;
+    --sm-bg-light: #EEF1FF;
+    --sm-bg-dark: #0B0E1D;
+    --sm-surface-light: rgba(255, 255, 255, 0.74);
+    --sm-surface-dark: rgba(18, 22, 42, 0.68);
+    --sm-border-light: rgba(255, 255, 255, 0.62);
+    --sm-border-dark: rgba(165, 180, 252, 0.16);
+    --sm-success: #2ECC91;
+    --sm-warning: #FFB547;
+    --sm-danger: #FF647C;
+    --sm-gradient-brand: linear-gradient(135deg, #725CFF 0%, #23C6B7 100%);
+
+    /* Centralized Typography, Spacing, Radius & Shadow Tokens */
+    --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: 'Inter', system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --sm-space-xs: 0.5rem;
+    --sm-space-sm: 0.75rem;
+    --sm-space-md: 1rem;
+    --sm-space-lg: 1.5rem;
+    --sm-space-xl: 2rem;
+
+    --sm-radius-md: 0.75rem;
+    --sm-radius-lg: 1rem;
+    --sm-radius-xl: 1.25rem;
+
+    --sm-shadow-sm: 0 2px 10px rgba(16, 19, 34, 0.08);
+    --sm-shadow-md: 0 14px 36px -12px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(114, 92, 255, 0.12);
+
+    --sm-page-pad-inline: 1rem;
+    --sm-page-pad-block: 1.25rem;
+    --sm-container-max: 1440px;
+  }
+
+  html[dir="rtl"],
+  html[lang="ar"] {
+    --font-sans: 'Cairo', 'Tajawal', system-ui, sans-serif;
+    --font-display: 'Cairo', 'Tajawal', system-ui, sans-serif;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: var(--sm-bg-light);
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    max-width: 100%;
+    overflow-x: hidden;
+    text-align: start;
+  }
+
+  html.dark {
+    background-color: var(--sm-bg-dark);
+    color-scheme: dark;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Cinematic Looping Video Background & Ambient Overlay System
+   ========================================================================== */
+
+.sm-video-stage {
+  background-color: var(--sm-bg-dark);
+  contain: layout style paint;
+}
+
+.sm-video-poster,
+.sm-bg-video {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 32%;
+  pointer-events: none;
+}
+
+.sm-video-poster {
+  background-size: cover;
+  background-position: center 32%;
+  filter: blur(2px) saturate(1.05) brightness(0.88);
+  transform: scale(1.03);
+}
+
+.sm-bg-video {
+  transition: opacity 0.7s ease-out;
+  filter: saturate(1.06) contrast(1.03) brightness(0.92);
+  transform: scale(1.02);
+  will-change: opacity;
+}
+
+.sm-video-scrim {
+  position: fixed;
+  inset: 0;
+  /* Light mode preserves readability while keeping moving library visibly luminous */
+  background: linear-gradient(
+    180deg,
+    rgba(241, 244, 255, 0.72) 0%,
+    rgba(236, 240, 255, 0.64) 48%,
+    rgba(232, 236, 255, 0.76) 100%
+  );
+  backdrop-filter: blur(2px);
+  transition: background 0.35s ease;
+}
+
+html.dark .sm-video-scrim {
+  /* Dark mode cinema scrim: deep navy/slate veil allowing warm desk lamps & library motion through */
+  background: linear-gradient(
+    180deg,
+    rgba(10, 13, 27, 0.66) 0%,
+    rgba(13, 17, 36, 0.56) 50%,
+    rgba(9, 12, 25, 0.74) 100%
+  );
+  backdrop-filter: blur(1.5px);
+}
+
+.sm-ambient-gradient {
+  position: fixed;
+  inset: -12%;
+  pointer-events: none;
+  opacity: 0.9;
+  will-change: transform, opacity;
+}
+
+.sm-ambient-animate {
+  animation: ambientGradientDrift 22s ease-in-out infinite alternate;
+}
+
+.sm-video-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 45%, transparent 45%, rgba(15, 23, 42, 0.22) 100%);
+}
+
+html.dark .sm-video-vignette {
+  background: radial-gradient(circle at 50% 45%, transparent 40%, rgba(4, 6, 16, 0.58) 100%);
+}
+
+.sm-particles-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.sm-floating-particle {
+  position: absolute;
+  border-radius: 9999px;
+  opacity: 0;
+  animation: particleRise linear infinite;
+  will-change: transform, opacity;
+}
+
+.sm-particle-purple {
+  background: rgba(139, 92, 246, 0.75);
+  box-shadow: 0 0 12px rgba(114, 92, 255, 0.65);
+}
+
+.sm-particle-cyan {
+  background: rgba(35, 198, 183, 0.75);
+  box-shadow: 0 0 12px rgba(35, 198, 183, 0.6);
+}
+
+.sm-particle-amber {
+  background: rgba(255, 184, 107, 0.72);
+  box-shadow: 0 0 10px rgba(255, 184, 107, 0.55);
+}
+
+/* Glassmorphism Surface Helpers */
+.sm-glass-card {
+  background: var(--sm-surface-light);
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  border: 1px solid var(--sm-border-light);
+  box-shadow: 0 10px 34px -12px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+}
+
+html.dark .sm-glass-card {
+  background: var(--sm-surface-dark);
+  border-color: var(--sm-border-dark);
+  box-shadow: 0 14px 40px -14px rgba(2, 6, 23, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.sm-glass-card-hover:hover {
+  border-color: rgba(114, 92, 255, 0.36);
+  box-shadow: 0 16px 38px -12px rgba(114, 92, 255, 0.22), 0 0 0 1px rgba(35, 198, 183, 0.14);
+}
+
+.sm-glass-chrome {
+  background: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  border-color: rgba(255, 255, 255, 0.65);
+}
+
+html.dark .sm-glass-chrome {
+  background: rgba(16, 20, 40, 0.68);
+  border-color: rgba(148, 163, 184, 0.16);
+}
+
+.sm-glass-modal {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(24px) saturate(1.45);
+  -webkit-backdrop-filter: blur(24px) saturate(1.45);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 24px 64px -16px rgba(15, 23, 42, 0.32), 0 0 0 1px rgba(114, 92, 255, 0.16);
+}
+
+html.dark .sm-glass-modal {
+  background: rgba(19, 24, 48, 0.84);
+  border-color: rgba(165, 180, 252, 0.2);
+  box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(114, 92, 255, 0.22);
+}
+
+@keyframes subtleFloat {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes orbDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(24px, -18px, 0) scale(1.06);
+  }
+  66% {
+    transform: translate3d(-18px, 16px, 0) scale(0.95);
+  }
+}
+
+@keyframes ambientGradientDrift {
+  0% {
+    transform: translate3d(-2%, -1%, 0) scale(1);
+    opacity: 0.82;
+  }
+  50% {
+    transform: translate3d(2%, 1.5%, 0) scale(1.04);
+    opacity: 0.96;
+  }
+  100% {
+    transform: translate3d(-1%, 2%, 0) scale(1.01);
+    opacity: 0.86;
+  }
+}
+
+@keyframes particleRise {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.7);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.65;
+  }
+  80% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(18px, -42vh, 0) scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes shimmerSweep {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes speakingRing {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(35, 198, 183, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(35, 198, 183, 0);
+  }
+}
+
+.animate-subtle-float {
+  animation: subtleFloat 7s ease-in-out infinite;
+}
+
+.animate-orb-drift {
+  animation: orbDrift 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, transparent 0%, rgba(114, 92, 255, 0.14) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: shimmerSweep 1.6s linear infinite;
+}
+
+.animate-speaking-ring {
+  animation: speakingRing 1.4s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-subtle-float,
+  .animate-orb-drift,
+  .animate-shimmer,
+  .animate-speaking-ring,
+  .sm-ambient-animate,
+  .sm-floating-particle {
+    animation: none !important;
+  }
+
+  .sm-bg-video,
+  .sm-particles-layer {
+    display: none !important;
+  }
+}
+
+.reduced-motion *,
+.reduced-motion *::before,
+.reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* ==========================================================================
+   Organized Mobile-First Media Query Architecture
+   Breakpoints:
+     - Small & Standard Mobile: <= 480px (360px - 480px)
+     - Large Mobile & Portrait Tablet: 481px - 768px
+     - Tablet Landscape & Laptop: 769px - 1024px
+     - Desktop: >= 1025px (1200px, 1366px, 1440px, 1920px+)
+   ========================================================================== */
+
+.sm-main-shell {
+  padding-inline: var(--sm-page-pad-inline);
+  padding-block-start: var(--sm-page-pad-block);
+  padding-block-end: calc(5rem + env(safe-area-inset-bottom, 0px));
+  max-width: var(--sm-container-max);
+  margin-inline: auto;
+  width: 100%;
+  min-width: 0;
+}
+
+.sm-mobile-bottom-nav {
+  height: calc(3.6rem + env(safe-area-inset-bottom, 0px));
+  padding-block-end: env(safe-area-inset-bottom, 0px);
+  padding-inline: 0.5rem;
+}
+
+.sm-responsive-table-wrap {
+  -webkit-overflow-scrolling: touch;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+/* Mobile Optimization for Video & Glassmorphism (<= 767px) */
+@media (max-width: 767px) {
+  .sm-bg-video,
+  .sm-video-poster {
+    object-position: center 26%;
+  }
+
+  .sm-video-scrim {
+    backdrop-filter: none;
+    background: linear-gradient(
+      180deg,
+      rgba(241, 244, 255, 0.78) 0%,
+      rgba(236, 240, 255, 0.72) 50%,
+      rgba(232, 236, 255, 0.82) 100%
+    );
+  }
+
+  html.dark .sm-video-scrim {
+    backdrop-filter: none;
+    background: linear-gradient(
+      180deg,
+      rgba(10, 13, 27, 0.74) 0%,
+      rgba(13, 17, 36, 0.66) 50%,
+      rgba(9, 12, 25, 0.80) 100%
+    );
+  }
+
+  .sm-ambient-animate {
+    animation: none;
+  }
+
+  .sm-particles-layer {
+    display: none;
+  }
+
+  .sm-glass-card {
+    backdrop-filter: blur(12px) saturate(1.2);
+    -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  }
+}
+
+/* Small & Standard Mobile (360px .. 480px) */
+@media (max-width: 480px) {
+  :root {
+    --sm-page-pad-inline: 0.75rem;
+    --sm-page-pad-block: 0.875rem;
+  }
+
+  /* Prevent iOS Safari auto-zoom on inputs and controls */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  h1 {
+    font-size: clamp(1.35rem, 6vw, 1.75rem);
+  }
+
+  h2 {
+    font-size: clamp(1.125rem, 5vw, 1.4rem);
+  }
+
+  .sm-chat-full-mobile {
+    height: calc(100dvh - 8.75rem - env(safe-area-inset-bottom, 0px));
+    min-height: 420px;
+  }
+
+  .sm-emoji-popover {
+    width: calc(100vw - 2rem);
+    max-width: 310px;
+  }
+}
+
+/* Large Mobile & Portrait Tablet (481px .. 768px) */
+@media (min-width: 481px) and (max-width: 768px) {
+  :root {
+    --sm-page-pad-inline: 1.25rem;
+    --sm-page-pad-block: 1.25rem;
+  }
+
+  .sm-bg-video,
+  .sm-video-poster {
+    object-position: center 28%;
+  }
+
+  .sm-particle-desktop-only {
+    display: none;
+  }
+
+  .sm-chat-full-mobile {
+    height: calc(100dvh - 9.25rem - env(safe-area-inset-bottom, 0px));
+    min-height: 480px;
+  }
+}
+
+/* Tablet Landscape & Laptop (769px .. 1024px) */
+@media (min-width: 769px) and (max-width: 1024px) {
+  :root {
+    --sm-page-pad-inline: 1.5rem;
+    --sm-page-pad-block: 1.5rem;
+  }
+
+  .sm-bg-video,
+  .sm-video-poster {
+    object-position: center 30%;
+  }
+
+  .sm-particle-desktop-only {
+    display: none;
+  }
+
+  .sm-main-shell {
+    padding-block-end: 2rem;
+  }
+}
+
+/* Desktop & Large Desktop (>= 1025px) */
+@media (min-width: 1025px) {
+  :root {
+    --sm-page-pad-inline: 2rem;
+    --sm-page-pad-block: 1.75rem;
+  }
+
+  .sm-main-shell {
+    padding-block-end: 2rem;
+  }
+}
+
+@media (min-width: 1440px) {
+  :root {
+    --sm-container-max: 1520px;
+  }
+}
+
+/* Short landscape viewports (phones rotated horizontally) */
+@media (max-height: 540px) and (orientation: landscape) {
+  .sm-chat-workspace,
+  .sm-messages-grid,
+  .sm-chat-full-mobile {
+    min-height: 340px !important;
+    height: auto !important;
+  }
+}
+
+/* Coarse touch pointers (phones/tablets): accessible 44x44 tap targets */
+@media (pointer: coarse) {
+  .sm-touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* High-contrast accessibility preference */
+@media (prefers-contrast: more) {
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--sm-primary);
+    outline-offset: 2px;
+  }
+}
+
+/* Print media query */
+@media print {
+  aside,
+  header,
+  .sm-mobile-bottom-nav,
+  .sm-video-stage,
+  [aria-hidden="true"] {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .sm-main-shell {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+}
