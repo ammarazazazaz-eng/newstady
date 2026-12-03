@@ -1045,7 +1045,15 @@ Difficulty: ${String(difficulty || 'Intermediate').slice(0, 30)}`,
   const server = http.createServer(app);
 
   // Real-time WebSocket server for room sync, Pomodoro timers, presence, floating reactions, typing, and WebRTC signaling
-  const wss = new WebSocketServer({ server, path: '/ws' });
+  const wss = new WebSocketServer({ noServer: true });
+  server.on('upgrade', (req, socket, head) => {
+    const pathname = (req.url || '/').split('?')[0];
+    if (pathname === '/ws') {
+      wss.handleUpgrade(req, socket, head, (ws) => {
+        wss.emit('connection', ws, req);
+      });
+    }
+  });
 
   wss.on('connection', (ws) => {
     let client: ConnectedClient | null = null;
@@ -1299,8 +1307,14 @@ Difficulty: ${String(difficulty || 'Intermediate').slice(0, 30)}`,
 
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
+    const disableHmr = process.env.DISABLE_HMR === 'true';
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        allowedHosts: true,
+        ws: { server },
+        hmr: disableHmr ? false : { server },
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
