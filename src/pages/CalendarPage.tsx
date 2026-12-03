@@ -166,7 +166,7 @@ export function CalendarPage() {
 
       <div className="grid lg:grid-cols-12 gap-6 items-start">
         {/* Create Event Form */}
-        <MotionCard className="lg:col-span-5 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#171B2E]/95 space-y-4">
+        <MotionCard className="lg:col-span-5 p-6 rounded-2xl sm-glass-card space-y-4">
           <h3 className="text-base font-bold">{t('calendar.addEventTitle')}</h3>
           <form onSubmit={handleCreateEvent} className="space-y-3">
             <input
@@ -254,7 +254,7 @@ export function CalendarPage() {
         </MotionCard>
 
         {/* Upcoming Agenda List */}
-        <MotionCard delay={0.05} className="lg:col-span-7 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#171B2E]/95 space-y-4">
+        <MotionCard delay={0.05} className="lg:col-span-7 p-6 rounded-2xl sm-glass-card space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-base font-bold">{t('calendar.upcoming', { count: events.length })}</h3>
           </div>

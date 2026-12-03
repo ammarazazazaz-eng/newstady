@@ -70,6 +70,16 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
+    const isStaticGithubPages =
+      typeof window !== 'undefined' &&
+      window.location.hostname.endsWith('.github.io') &&
+      !(import.meta.env.VITE_API_BASE_URL || '').trim();
+
+    if (isStaticGithubPages) {
+      setWsConnected(false);
+      return;
+    }
+
     let cancelled = false;
     let reconnectTimer: number | null = null;
 

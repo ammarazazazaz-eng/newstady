@@ -63,8 +63,9 @@ STUDYMATE is a full-stack social learning platform built with React, TypeScript,
 Deploy `npm run build && npm start` on **Google Cloud Run**, **Render**, or **Railway** with `GEMINI_API_KEY` set in server environment secrets so `/api/ai/*`, `/api/sessions/*`, `/api/webrtc/ice-servers`, and `/ws` run on the same origin.
 
 ### Option B — GitHub Pages via GitHub Actions (Static Frontend)
-This repository includes `.github/workflows/deploy.yml`, which automatically builds `dist/` with `VITE_BASE_PATH=/${{ github.event.repository.name }}/` and publishes to GitHub Pages on every push to `main`:
+This repository includes `.github/workflows/deploy.yml`, which automatically detects the repository base path (e.g. `/newstady/` for project sites or `/` for `*.github.io` user sites), builds `dist/` with `dist/404.html` SPA fallback, and publishes on every push to `main`:
 1. Push the repository to the `main` branch on GitHub.
-2. Open **Settings → Pages** and set **Source** to **GitHub Actions**.
+2. Open **Settings → Pages** and set **Source** to **GitHub Actions** (do **not** use *Deploy from a branch*, as branch root serves unbuilt `index.html` referencing `/src/main.tsx` -> 404).
 3. *(Optional for AI & WebSockets on GitHub Pages)* Deploy `server.ts` on Cloud Run / Render / Railway and add a repository variable `VITE_API_BASE_URL` (e.g. `https://your-backend.example.com`) under **Settings → Secrets and variables → Actions → Variables**.
 4. In Firebase Console → **Authentication → Settings → Authorized domains**, add `<your-username>.github.io`.
+

@@ -41,22 +41,139 @@ const NotificationsPage = lazy(() =>
   import('./pages/NotificationsPage').then((m) => ({ default: m.NotificationsPage }))
 );
 
+const VALID_ROUTES = new Set<PageRoute>([
+  'landing',
+  'signin',
+  'signup',
+  'dashboard',
+  'discover',
+  'room',
+  'friends',
+  'messages',
+  'calls',
+  'leaderboard',
+  'achievements',
+  'ai',
+  'planner',
+  'calendar',
+  'analytics',
+  'profile',
+  'settings',
+  'notifications',
+]);
+
+const PUBLIC_ROUTES = new Set<PageRoute>(['landing', 'signin', 'signup']);
+
+function parseRouteFromLocation(): { route: PageRoute; roomId: string | null } {
+  if (typeof window === 'undefined') {
+    return { route: 'landing', roomId: null };
+  }
+
+  let rawPath = '';
+  const hash = window.location.hash || '';
+  if (hash.startsWith('#/')) {
+    rawPath = hash.slice(2);
+  } else if (hash.startsWith('#') && hash.length > 1) {
+    rawPath = hash.slice(1);
+  } else {
+    const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+    let pathname = window.location.pathname || '/';
+    if (base && base !== '/' && pathname.startsWith(base)) {
+      pathname = pathname.slice(base.length);
+    }
+    rawPath = pathname.replace(/^\/+/, '');
+  }
+
+  const cleanSegments = rawPath.split('?')[0].split('/').filter(Boolean);
+  if (cleanSegments.length === 0 || cleanSegments[0] === 'index.html') {
+    return { route: 'landing', roomId: null };
+  }
+
+  const head = cleanSegments[0].toLowerCase() as PageRoute;
+  if (head === 'room') {
+    const roomId = cleanSegments[1] ? decodeURIComponent(cleanSegments[1]) : null;
+    return roomId ? { route: 'room', roomId } : { route: 'discover', roomId: null };
+  }
+
+  if (VALID_ROUTES.has(head)) {
+    return { route: head, roomId: null };
+  }
+
+  return { route: 'landing', roomId: null };
+}
+
+function buildHashUrl(route: PageRoute, roomId?: string | null): string {
+  if (route === 'landing') return '#/';
+  if (route === 'room' && roomId) return `#/room/${encodeURIComponent(roomId)}`;
+  return `#/${route}`;
+}
+
 function StudyMateRouter() {
   const { firebaseUser, authReady } = useAuth();
   const { reducedMotion } = useThemeAndI18n();
   const { t } = useTranslation();
-  const [route, setRoute] = useState<PageRoute>('landing');
-  const [activeRoomId, setActiveRoomId] = useState<string | null>(null);
+
+  const initialLoc = parseRouteFromLocation();
+  const [route, setRouteState] = useState<PageRoute>(initialLoc.route);
+  const [activeRoomId, setActiveRoomId] = useState<string | null>(initialLoc.roomId);
   const [chatTargetUser, setChatTargetUser] = useState<UserPublicProfile | null>(null);
+
+  const navigate = (nextRoute: PageRoute, roomIdParam?: string | null, replace = false) => {
+    const safeRoute: PageRoute = VALID_ROUTES.has(nextRoute) ? nextRoute : 'dashboard';
+    const nextRoomId = safeRoute === 'room' ? roomIdParam ?? activeRoomId : null;
+    const finalRoute: PageRoute = safeRoute === 'room' && !nextRoomId ? 'discover' : safeRoute;
+
+    setRouteState(finalRoute);
+    if (finalRoute === 'room' && nextRoomId) {
+      setActiveRoomId(nextRoomId);
+    } else if (finalRoute !== 'room') {
+      setActiveRoomId(null);
+    }
+
+    if (typeof window !== 'undefined') {
+      const targetHash = buildHashUrl(finalRoute, nextRoomId);
+      const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '') || '';
+      const rootPath = `${base}/`.replace(/\/{2,}/g, '/');
+      if (replace) {
+        window.history.replaceState(null, '', `${rootPath}${targetHash}`);
+      } else if (window.location.hash !== targetHash) {
+        window.location.hash = targetHash;
+      }
+    }
+  };
+
+  // Normalize non-hash deep links (e.g. /newstady/discover served via 404.html) & sync Back/Forward
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '') || '';
+    const rootPath = `${base}/`.replace(/\/{2,}/g, '/');
+    if (window.location.pathname !== rootPath && !window.location.hash) {
+      const parsed = parseRouteFromLocation();
+      window.history.replaceState(null, '', `${rootPath}${buildHashUrl(parsed.route, parsed.roomId)}`);
+    }
+
+    const handleLocationSync = () => {
+      const parsed = parseRouteFromLocation();
+      setRouteState(parsed.route);
+      setActiveRoomId(parsed.roomId);
+    };
+
+    window.addEventListener('hashchange', handleLocationSync);
+    window.addEventListener('popstate', handleLocationSync);
+    return () => {
+      window.removeEventListener('hashchange', handleLocationSync);
+      window.removeEventListener('popstate', handleLocationSync);
+    };
+  }, []);
 
   useEffect(() => {
     if (!authReady) return;
-    if (firebaseUser && (route === 'landing' || route === 'signin' || route === 'signup')) {
-      setRoute('dashboard');
-    } else if (!firebaseUser && route !== 'landing' && route !== 'signin' && route !== 'signup') {
-      setRoute('landing');
+    if (firebaseUser && PUBLIC_ROUTES.has(route)) {
+      navigate('dashboard', null, true);
+    } else if (!firebaseUser && !PUBLIC_ROUTES.has(route)) {
+      navigate('landing', null, true);
     }
-  }, [firebaseUser?.uid, authReady]);
+  }, [firebaseUser?.uid, authReady, route]);
 
   if (!authReady) {
     return (
@@ -79,11 +196,11 @@ function StudyMateRouter() {
           transition={{ duration: 0.22, ease: 'easeOut' }}
         >
           {route === 'signin' ? (
-            <AuthPages mode="signin" onNavigate={setRoute} />
+            <AuthPages mode="signin" onNavigate={(r) => navigate(r)} />
           ) : route === 'signup' ? (
-            <AuthPages mode="signup" onNavigate={setRoute} />
+            <AuthPages mode="signup" onNavigate={(r) => navigate(r)} />
           ) : (
-            <LandingPage onNavigate={setRoute} />
+            <LandingPage onNavigate={(r) => navigate(r)} />
           )}
         </motion.div>
       </AnimatePresence>
@@ -112,12 +229,11 @@ function StudyMateRouter() {
   };
 
   const enterRoom = (roomId: string) => {
-    setActiveRoomId(roomId);
-    setRoute('room');
+    navigate('room', roomId);
   };
 
   return (
-    <AppShell currentRoute={route} onNavigate={setRoute} pageTitle={pageTitles[route]}>
+    <AppShell currentRoute={route} onNavigate={(r) => navigate(r)} pageTitle={pageTitles[route]}>
       <Suspense
         fallback={
           <div className="py-16 flex flex-col items-center justify-center gap-3 text-sm text-slate-500">
@@ -134,17 +250,20 @@ function StudyMateRouter() {
             exit={reducedMotion ? undefined : { opacity: 0, y: -6 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
           >
-            {route === 'dashboard' && <DashboardPage onNavigate={setRoute} onEnterRoom={enterRoom} />}
+            {route === 'dashboard' && <DashboardPage onNavigate={(r) => navigate(r)} onEnterRoom={enterRoom} />}
             {route === 'discover' && <DiscoverRoomsPage onEnterRoom={enterRoom} />}
-            {route === 'room' && activeRoomId && (
-              <StudyRoomWorkspace roomId={activeRoomId} onLeave={() => setRoute('discover')} />
-            )}
+            {route === 'room' &&
+              (activeRoomId ? (
+                <StudyRoomWorkspace roomId={activeRoomId} onLeave={() => navigate('discover')} />
+              ) : (
+                <DiscoverRoomsPage onEnterRoom={enterRoom} />
+              ))}
             {route === 'friends' && (
               <FriendsPage
-                onNavigate={setRoute}
+                onNavigate={(r) => navigate(r)}
                 onStartChatWith={(u) => {
                   setChatTargetUser(u);
-                  setRoute('messages');
+                  navigate('messages');
                 }}
               />
             )}
@@ -153,12 +272,12 @@ function StudyMateRouter() {
             {route === 'leaderboard' && <LeaderboardPage />}
             {route === 'achievements' && <AchievementsPage />}
             {route === 'ai' && <AiAssistantPage />}
-            {route === 'planner' && <StudyPlannerPage onNavigate={setRoute} />}
+            {route === 'planner' && <StudyPlannerPage onNavigate={(r) => navigate(r)} />}
             {route === 'calendar' && <CalendarPage />}
             {route === 'analytics' && <AnalyticsPage />}
             {route === 'profile' && <ProfilePage />}
             {route === 'settings' && <SettingsPage />}
-            {route === 'notifications' && <NotificationsPage onNavigate={setRoute} />}
+            {route === 'notifications' && <NotificationsPage onNavigate={(r) => navigate(r)} />}
           </motion.div>
         </AnimatePresence>
       </Suspense>

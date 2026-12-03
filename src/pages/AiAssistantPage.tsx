@@ -49,6 +49,7 @@ import {
   getLocalizedAiErrorMessage,
 } from '../lib/aiClient';
 import { AI_ORBIT_LOTTIE } from '../lib/lottiePresets';
+import { MotionButton, MotionCard } from '../components/MotionPrimitives';
 import { AiConversation, AiTurn } from '../types/studymate';
 
 const AI_TOOL_DEFS = [
@@ -308,7 +309,7 @@ export function AiAssistantPage() {
           <p className="text-sm text-slate-500 dark:text-slate-400">{t('ai.subtitle')}</p>
         </div>
         <div className="flex items-center gap-2">
-          <button
+          <MotionButton
             onClick={() => {
               if (isBusy) handleCancel();
               setActiveConvId(null);
@@ -317,19 +318,19 @@ export function AiAssistantPage() {
               setError('');
               setPhase('idle');
             }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#161A30] hover:bg-slate-50 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl sm-glass-card hover:border-[#725CFF]/40"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>{t('ai.newChat')}</span>
-          </button>
-          <button
+          </MotionButton>
+          <MotionButton
             onClick={handleExportPdf}
             disabled={turns.length === 0}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-[#725CFF] text-white hover:bg-[#5e48eb] disabled:opacity-50"
           >
             <Download className="w-3.5 h-3.5" />
             <span>{t('ai.exportPdfBtn')}</span>
-          </button>
+          </MotionButton>
         </div>
       </div>
 
@@ -339,14 +340,17 @@ export function AiAssistantPage() {
           const Icon = tool.icon;
           const active = mode === tool.id;
           return (
-            <button
+            <motion.button
               key={tool.id}
               type="button"
+              whileHover={{ y: -2, scale: 1.015 }}
+              whileTap={{ scale: 0.98 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 24 }}
               onClick={() => setMode(tool.id)}
               className={`p-3 rounded-2xl border text-start transition-all flex flex-col gap-1.5 ${
                 active
-                  ? 'border-[#725CFF] bg-[#725CFF]/10 dark:bg-[#725CFF]/20 shadow-sm ring-1 ring-[#725CFF]/40'
-                  : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161A30] hover:border-[#725CFF]/50'
+                  ? 'border-[#725CFF] bg-[#725CFF]/15 dark:bg-[#725CFF]/25 shadow-sm ring-1 ring-[#725CFF]/40 backdrop-blur-md'
+                  : 'sm-glass-card sm-glass-card-hover'
               }`}
             >
               <div className={`w-7 h-7 rounded-xl flex items-center justify-center ${tool.color}`}>
@@ -356,14 +360,14 @@ export function AiAssistantPage() {
               <div className="text-[10px] text-slate-500 dark:text-slate-400 line-clamp-1">
                 {t(`ai.modes.${tool.id}.desc`)}
               </div>
-            </button>
+            </motion.button>
           );
         })}
       </div>
 
       <div className="grid lg:grid-cols-12 gap-5">
         {/* Saved History Sidebar */}
-        <div className="lg:col-span-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161A30] p-4 space-y-3 max-h-[240px] lg:max-h-[600px] overflow-y-auto">
+        <MotionCard className="lg:col-span-3 rounded-2xl sm-glass-card p-4 space-y-3 max-h-[240px] lg:max-h-[600px] overflow-y-auto">
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
             <History className="w-3.5 h-3.5 text-[#725CFF]" />
             <span>{t('ai.savedHistory')} ({conversations.length})</span>
@@ -416,11 +420,11 @@ export function AiAssistantPage() {
               ))}
             </div>
           )}
-        </div>
+        </MotionCard>
 
         {/* Main Streaming Chat Workspace */}
-        <div className="sm-chat-workspace lg:col-span-9 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161A30] flex flex-col min-h-[460px] h-[68dvh] lg:h-[600px] overflow-hidden">
-          <div className="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70 dark:bg-[#101322]/50">
+        <MotionCard delay={0.05} className="sm-chat-workspace lg:col-span-9 rounded-2xl sm-glass-card flex flex-col min-h-[460px] h-[68dvh] lg:h-[600px] overflow-hidden">
+          <div className="px-4 py-2.5 border-b border-slate-200/70 dark:border-slate-700/60 flex flex-wrap items-center justify-between gap-3 bg-white/35 dark:bg-slate-900/35">
             <div className="flex items-center gap-2 text-xs font-semibold">
               <Sparkles className="w-4 h-4 text-[#725CFF]" />
               <span>{t(`ai.modes.${mode}.name`)}</span>
@@ -433,7 +437,7 @@ export function AiAssistantPage() {
                   <select
                     value={targetLanguage}
                     onChange={(e) => setTargetLanguage(e.target.value)}
-                    className="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#161A30] text-xs"
+                    className="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 text-xs"
                   >
                     <option value="Arabic">العربية</option>
                     <option value="English">English</option>
@@ -597,7 +601,7 @@ export function AiAssistantPage() {
               )}
             </div>
           </form>
-        </div>
+        </MotionCard>
       </div>
     </div>
   );

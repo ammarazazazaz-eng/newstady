@@ -19,6 +19,7 @@ import { useRealtime } from '../contexts/RealtimeContext';
 import { useToast } from '../contexts/ToastContext';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { apiUrl, assetUrl } from '../lib/runtimeConfig';
+import { MotionAvatar, MotionButton, MotionCard } from '../components/MotionPrimitives';
 import { UserPublicProfile } from '../types/studymate';
 
 type CallStatus = 'idle' | 'calling' | 'connecting' | 'connected' | 'failed';
@@ -319,13 +320,13 @@ export function CallsPage() {
           <h2 className="text-2xl font-bold tracking-tight">{t('calls.title')}</h2>
           <p className="text-sm text-slate-500 dark:text-slate-400">{t('calls.subtitle')}</p>
         </div>
-        <button
+        <MotionButton
           onClick={testMediaDevices}
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#161A30] hover:bg-slate-50 dark:hover:bg-slate-800"
+          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-xl sm-glass-card hover:border-[#725CFF]/40"
         >
           <Activity className="w-4 h-4 text-[#23C6B7]" />
           <span>{t('calls.testMediaBtn')}</span>
-        </button>
+        </MotionButton>
       </div>
 
       {incomingCall && (
@@ -368,7 +369,7 @@ export function CallsPage() {
 
       <div className="grid lg:grid-cols-12 gap-6">
         {/* Call Stage */}
-        <div className="lg:col-span-8 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161A30] space-y-4">
+        <MotionCard className="lg:col-span-8 p-5 rounded-2xl sm-glass-card space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span
               className={`px-3 py-1 rounded-full font-semibold font-mono ${
@@ -464,34 +465,34 @@ export function CallsPage() {
           )}
 
           {/* Device & Network Diagnostics */}
-          <div className="pt-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
-            <div className="p-2 rounded-xl bg-slate-50 dark:bg-[#101322]">
+          <div className="pt-3 border-t border-slate-200/70 dark:border-slate-700/60 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+            <div className="p-2.5 rounded-xl bg-white/40 dark:bg-slate-900/45 border border-slate-200/50 dark:border-slate-700/40">
               <div className="text-slate-400">{t('calls.micPermLabel')}</div>
               <div className="font-semibold mt-0.5">
                 {micPermission === 'granted' ? t('calls.permGranted') : micPermission === 'denied' ? t('calls.permDenied') : t('calls.permPrompt')}
               </div>
             </div>
-            <div className="p-2 rounded-xl bg-slate-50 dark:bg-[#101322]">
+            <div className="p-2.5 rounded-xl bg-white/40 dark:bg-slate-900/45 border border-slate-200/50 dark:border-slate-700/40">
               <div className="text-slate-400">{t('calls.camPermLabel')}</div>
               <div className="font-semibold mt-0.5">
                 {camPermission === 'granted' ? t('calls.permGranted') : camPermission === 'denied' ? t('calls.permDenied') : t('calls.permPrompt')}
               </div>
             </div>
-            <div className="p-2 rounded-xl bg-slate-50 dark:bg-[#101322]">
+            <div className="p-2.5 rounded-xl bg-white/40 dark:bg-slate-900/45 border border-slate-200/50 dark:border-slate-700/40">
               <div className="text-slate-400">{t('calls.wsLabel')}</div>
               <div className={`font-semibold mt-0.5 ${wsConnected ? 'text-[#2ECC91]' : 'text-[#FFB547]'}`}>
                 {wsConnected ? t('common.online') : t('common.reconnecting')}
               </div>
             </div>
-            <div className="p-2 rounded-xl bg-slate-50 dark:bg-[#101322]">
+            <div className="p-2.5 rounded-xl bg-white/40 dark:bg-slate-900/45 border border-slate-200/50 dark:border-slate-700/40">
               <div className="text-slate-400">{t('calls.iceLabel')}</div>
               <div className="font-mono font-semibold mt-0.5">{iceStatus}</div>
             </div>
           </div>
-        </div>
+        </MotionCard>
 
         {/* Peer Directory */}
-        <div className="lg:col-span-4 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161A30] space-y-4">
+        <MotionCard delay={0.05} className="lg:col-span-4 p-5 rounded-2xl sm-glass-card space-y-4">
           <h3 className="text-sm font-semibold">{t('calls.selectFriend')}</h3>
           {peers.length === 0 ? (
             <p className="text-xs text-slate-500">{t('calls.noFriends')}</p>
@@ -502,14 +503,14 @@ export function CallsPage() {
                 return (
                   <div
                     key={p.uid}
-                    className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800"
+                    className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200/70 dark:border-slate-700/60 bg-white/35 dark:bg-slate-900/35"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div className="relative shrink-0">
-                        <img
+                        <MotionAvatar
                           src={p.avatarUrl || assetUrl('src/assets/images/avatar_scholar_showcase_1796245667798.jpg')}
                           alt={p.username}
-                          referrerPolicy="no-referrer"
+                          highlight={isOnline}
                           className="w-8 h-8 rounded-full object-cover"
                         />
                         <span
@@ -544,7 +545,7 @@ export function CallsPage() {
               })}
             </div>
           )}
-        </div>
+        </MotionCard>
       </div>
     </div>
   );

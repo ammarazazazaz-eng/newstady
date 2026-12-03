@@ -24,6 +24,7 @@ import {
   getLocalizedAiErrorMessage,
 } from '../lib/aiClient';
 import { PageRoute, SmartSessionPlan, StudyGoal } from '../types/studymate';
+import { MotionButton, MotionCard, MotionProgressBar } from '../components/MotionPrimitives';
 
 interface StudyPlannerPageProps {
   onNavigate: (route: PageRoute) => void;
@@ -203,7 +204,7 @@ export function StudyPlannerPage({ onNavigate }: StudyPlannerPageProps) {
 
       <div className="grid lg:grid-cols-12 gap-6 items-start">
         {/* AI Smart Session Generator */}
-        <div className="lg:col-span-7 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161A30] space-y-5">
+        <MotionCard className="lg:col-span-7 p-6 rounded-2xl sm-glass-card space-y-5">
           <div>
             <div className="flex items-center gap-2 font-bold text-base">
               <Sparkles className="w-4 h-4 text-[#725CFF]" />
@@ -305,12 +306,12 @@ export function StudyPlannerPage({ onNavigate }: StudyPlannerPageProps) {
 
             <div className="flex items-center gap-2">
               {!isBusy ? (
-                <button
+                <MotionButton
                   type="submit"
                   className="px-4 py-2.5 text-xs font-semibold rounded-xl bg-[#725CFF] text-white hover:bg-[#5e48eb]"
                 >
                   {t('planner.generateBtn')}
-                </button>
+                </MotionButton>
               ) : (
                 <>
                   <button
@@ -404,10 +405,10 @@ export function StudyPlannerPage({ onNavigate }: StudyPlannerPageProps) {
               </div>
             </motion.div>
           )}
-        </div>
+        </MotionCard>
 
         {/* Personal Study Goals */}
-        <div className="lg:col-span-5 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161A30] space-y-5">
+        <MotionCard delay={0.05} className="lg:col-span-5 p-6 rounded-2xl sm-glass-card space-y-5">
           <div className="flex items-center gap-2 font-bold text-base">
             <Target className="w-4 h-4 text-[#23C6B7]" />
             <span>{t('planner.goalsTitle')}</span>
@@ -508,15 +509,13 @@ export function StudyPlannerPage({ onNavigate }: StudyPlannerPageProps) {
                         </button>
                       </div>
                     </div>
-                    <div className="h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                      <div className="h-full bg-[#2ECC91] transition-all duration-300" style={{ width: `${pct}%` }} />
-                    </div>
+                    <MotionProgressBar percent={pct} className="h-1.5 rounded-full bg-slate-200/70 dark:bg-slate-800/80 overflow-hidden" barClassName="h-full bg-[#2ECC91]" />
                   </div>
                 );
               })
             )}
           </div>
-        </div>
+        </MotionCard>
       </div>
     </div>
   );

@@ -18,7 +18,7 @@ import { useToast } from '../contexts/ToastContext';
 import { db, handleFirestoreError, makeSafeId, OperationType } from '../lib/firebase';
 import { COUNTRIES, getCountryFlag, REGIONAL_COMMUNITIES } from '../lib/i18n';
 import { assetUrl } from '../lib/runtimeConfig';
-import { AnimatedEmptyState, MotionButton, MotionCard } from '../components/MotionPrimitives';
+import { AnimatedEmptyState, MotionButton, MotionCard, MotionAvatar } from '../components/MotionPrimitives';
 import { FriendRequest, PageRoute, UserPublicProfile } from '../types/studymate';
 
 interface FriendsPageProps {
@@ -210,7 +210,7 @@ export function FriendsPage({ onStartChatWith }: FriendsPageProps) {
 
       {/* Pending Requests + Connected Friends */}
       <div className="grid lg:grid-cols-12 gap-6">
-        <MotionCard className="lg:col-span-5 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#171B2E]/95 space-y-4">
+        <MotionCard className="lg:col-span-5 p-5 rounded-2xl sm-glass-card space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-base font-bold">
               {t('friends.incomingRequests', { count: pendingIncoming.length })}
@@ -223,13 +223,12 @@ export function FriendsPage({ onStartChatWith }: FriendsPageProps) {
               {pendingIncoming.map((req) => (
                 <div
                   key={req.id}
-                  className="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-800"
+                  className="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200/70 dark:border-slate-700/60 bg-white/35 dark:bg-slate-900/35"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <img
+                    <MotionAvatar
                       src={req.fromAvatar || assetUrl('src/assets/images/avatar_scholar_showcase_1796245667798.jpg')}
                       alt={req.fromName}
-                      referrerPolicy="no-referrer"
                       className="w-9 h-9 rounded-full object-cover shrink-0"
                     />
                     <div className="min-w-0">
@@ -259,7 +258,7 @@ export function FriendsPage({ onStartChatWith }: FriendsPageProps) {
           )}
         </MotionCard>
 
-        <MotionCard delay={0.05} className="lg:col-span-7 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#171B2E]/95 space-y-4">
+        <MotionCard delay={0.05} className="lg:col-span-7 p-5 rounded-2xl sm-glass-card space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-base font-bold">{t('friends.myFriends', { count: friendsList.length })}</h3>
           </div>
@@ -335,13 +334,13 @@ export function FriendsPage({ onStartChatWith }: FriendsPageProps) {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t('friends.searchPlaceholder')}
-              className="w-full ps-9 pe-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B2E]"
+              className="w-full ps-9 pe-3 py-2 text-sm rounded-xl sm-glass-card"
             />
           </div>
           <select
             value={countryFilter}
             onChange={(e) => setCountryFilter(e.target.value)}
-            className="px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B2E]"
+            className="px-3 py-2 text-sm rounded-xl sm-glass-card"
           >
             <option value="all">{t('friends.allCountries')}</option>
             {COUNTRIES.map((c) => (
@@ -353,7 +352,7 @@ export function FriendsPage({ onStartChatWith }: FriendsPageProps) {
           <select
             value={communityFilter}
             onChange={(e) => setCommunityFilter(e.target.value)}
-            className="px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B2E]"
+            className="px-3 py-2 text-sm rounded-xl sm-glass-card"
           >
             <option value="all">{t('friends.allCommunities')}</option>
             {REGIONAL_COMMUNITIES.map((rc) => (
@@ -366,7 +365,7 @@ export function FriendsPage({ onStartChatWith }: FriendsPageProps) {
             <select
               value={languageFilter}
               onChange={(e) => setLanguageFilter(e.target.value)}
-              className="px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B2E]"
+              className="px-2.5 py-2 text-xs rounded-xl sm-glass-card"
             >
               <option value="all">{t('friends.languageFilter')}</option>
               <option value="English">English</option>
@@ -376,7 +375,7 @@ export function FriendsPage({ onStartChatWith }: FriendsPageProps) {
             <select
               value={scheduleFilter}
               onChange={(e) => setScheduleFilter(e.target.value)}
-              className="px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B2E]"
+              className="px-2.5 py-2 text-xs rounded-xl sm-glass-card"
             >
               <option value="all">{t('friends.scheduleFilter')}</option>
               <option value="Morning">{t('friends.schedules.Morning')}</option>
@@ -405,15 +404,15 @@ export function FriendsPage({ onStartChatWith }: FriendsPageProps) {
                   key={u.uid}
                   delay={Math.min(0.24, idx * 0.03)}
                   interactive
-                  className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#171B2E]/95 flex flex-col justify-between space-y-4"
+                  className="p-5 rounded-2xl sm-glass-card sm-glass-card-hover flex flex-col justify-between space-y-4"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center gap-3">
                       <div className="relative shrink-0">
-                        <img
+                        <MotionAvatar
                           src={u.avatarUrl || assetUrl('src/assets/images/avatar_scholar_showcase_1796245667798.jpg')}
                           alt={u.username}
-                          referrerPolicy="no-referrer"
+                          highlight={isLiveOnline}
                           className="w-11 h-11 rounded-full object-cover"
                         />
                         <span
